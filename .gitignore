@@ -1,0 +1,77 @@
+
+# ==============================
+# IntelliJ IDEA
+# ==============================
+.idea/
+*.iml
+*.iws
+
+# ==============================
+# Java / Maven / Gradle
+# ==============================
+**/target/
+**/build/
+*.class
+*.jar
+*.war
+*.ear
+.gradle/
+
+# ==============================
+# Environment variables / Secrets
+# ==============================
+.env
+.env.*
+!.env.example
+
+application.properties
+application-local.properties
+application-prod.properties
+application-secret.properties
+
+**/application-local.yml
+**/application-prod.yml
+**/application-secret.yml
+
+# ==============================
+# Logs
+# ==============================
+*.log
+logs/
+
+# ==============================
+# Operating System
+# ==============================
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ==============================
+# Temporary files
+# ==============================
+*.tmp
+*.swp
+*.bak
+*.orig
+
+# ==============================
+# Test / Coverage reports
+# ==============================
+**/coverage/
+**/test-results/
+**/surefire-reports/
+**/failsafe-reports/
+
+# ==============================
+# Local database files
+# ==============================
+*.db
+*.sqlite
+*.sqlite3
+
+# ==============================
+# Other
+# ==============================
+out/
+temp/
+tmp/
