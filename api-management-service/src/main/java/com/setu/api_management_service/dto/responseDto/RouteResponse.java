@@ -1,6 +1,7 @@
 package com.setu.api_management_service.dto.responseDto;
 
 import com.setu.api_management_service.entity.ApiRoute;
+import com.setu.api_management_service.entity.RouteHeaderRule;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
