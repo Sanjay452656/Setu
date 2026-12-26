@@ -1,7 +1,7 @@
 package com.setu.api_management_service.service;
 
 import com.setu.api_management_service.dto.requestDto.OrganisationRequest;
-import com.setu.api_management_service.dto.requestDto.OrganizationStatusRequest;
+import com.setu.api_management_service.dto.requestDto.OrganisationStatusRequest;
 import com.setu.api_management_service.dto.requestDto.TenantAdminRequest;
 import com.setu.api_management_service.dto.responseDto.OrganisationResponse;
 import com.setu.api_management_service.dto.responseDto.TenantAdminResponse;
@@ -88,7 +88,7 @@ public class OrganisationService {
     }
 
     @Transactional
-    public OrganisationResponse changeStatus(Long id, OrganizationStatusRequest request) {
+    public OrganisationResponse changeStatus(Long id, OrganisationStatusRequest request) {
 
         long startedAt = System.nanoTime();
         Organization organization = getOrganization(id);
