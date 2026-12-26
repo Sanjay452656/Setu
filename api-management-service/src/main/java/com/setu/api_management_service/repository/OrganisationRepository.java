@@ -1,0 +1,19 @@
+package com.setu.api_management_service.repository;
+
+import com.setu.api_management_service.entity.Organization;
+import com.setu.api_management_service.entity.OrganizationStatus;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+import java.util.Optional;
+
+public interface OrganisationRepository extends JpaRepository<Organization,Long> {
+
+    boolean existsByNameIgnoreCase(String name);
+
+    boolean existsBySlugIgnoreCase(String slug);
+
+    List<Organization> findAllByStatusNot(OrganizationStatus status);
+
+    Optional<Organization> findByIdAndStatusNot(Long id, OrganizationStatus status);
+}
