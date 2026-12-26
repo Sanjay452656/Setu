@@ -3,6 +3,7 @@ package com.setu.api_management_service.service;
 import com.setu.api_management_service.dto.requestDto.OrganisationRequest;
 import com.setu.api_management_service.dto.requestDto.OrganisationStatusRequest;
 import com.setu.api_management_service.dto.requestDto.TenantAdminRequest;
+import com.setu.api_management_service.dto.requestDto.TenantOrganizationRequest;
 import com.setu.api_management_service.dto.responseDto.OrganisationResponse;
 import com.setu.api_management_service.dto.responseDto.TenantAdminResponse;
 import com.setu.api_management_service.entity.ManagementUser;
@@ -23,23 +24,29 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Service
-public class OrganisationService {
+public class OrganizationService {
 
     private final OrganisationRepository organisationRepository;
     private final ManagementUserRepository managementUserRepository;
-    private final PasswordEncoder passwordEncoder;
     private final RoleRepository roleRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final TenantContext tenantContext;
+    private final AuditService auditService;
 
-    OrganisationService(OrganisationRepository organisationRepository, ManagementUserRepository managementUserRepository, PasswordEncoder passwordEncoder, RoleRepository roleRepository){
+    public OrganizationService(OrganisationRepository organisationRepository,
+                               ManagementUserRepository managementUserRepository, RoleRepository roleRepository,
+                               PasswordEncoder passwordEncoder, TenantContext tenantContext,
+                               AuditService auditService) {
         this.organisationRepository = organisationRepository;
         this.managementUserRepository = managementUserRepository;
-        this.passwordEncoder = passwordEncoder;
         this.roleRepository = roleRepository;
+        this.passwordEncoder = passwordEncoder;
+        this.tenantContext = tenantContext;
+        this.auditService = auditService;
     }
 
     @Transactional
-    public OrganisationResponse create(OrganisationRequest request){
-
+    public OrganisationResponse create(OrganisationRequest request) {
         long startedAt = System.nanoTime();
 
         checkUnique(request.getName(), request.getSlug(), null);
@@ -49,12 +56,15 @@ public class OrganisationService {
         organization.setSlug(request.getSlug());
         organization.setStatus(OrganizationStatus.PENDING);
         organization.setCreatedAt(LocalDateTime.now());
-        organization.setCreatedAt(LocalDateTime.now());
+        organization.setUpdatedAt(LocalDateTime.now());
 
         organisationRepository.save(organization);
 
-        return OrganisationResponse.from(organization);
+        auditService.record(organization, "CREATE_ORGANIZATION", "ORGANIZATION",
+                organization.getId().toString(), startedAt,
+                "Organization created in PENDING status");
 
+        return OrganisationResponse.from(organization);
     }
 
     @Transactional(readOnly = true)
@@ -77,12 +87,14 @@ public class OrganisationService {
     public OrganisationResponse update(Long id, OrganisationRequest request) {
         long startedAt = System.nanoTime();
         Organization organization = getOrganization(id);
-
         checkUnique(request.getName(), request.getSlug(), id);
-
         organization.setName(request.getName());
         organization.setSlug(request.getSlug());
         organization.setUpdatedAt(LocalDateTime.now());
+
+        auditService.record(organization, "UPDATE_ORGANIZATION",
+                "ORGANIZATION", id.toString(), startedAt,
+                "Organization name and slug updated");
 
         return OrganisationResponse.from(organization);
     }
@@ -94,12 +106,14 @@ public class OrganisationService {
         Organization organization = getOrganization(id);
 
         if(request.getStatus() == OrganizationStatus.DELETED) {
-            throw new ApiException(HttpStatus.BAD_REQUEST,
-                    "Use DELETE to soft-delete an organization");
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Use DELETE to soft-delete an organization");
         }
 
         organization.setStatus(request.getStatus());
         organization.setUpdatedAt(LocalDateTime.now());
+        auditService.record(organization, "CHANGE_ORGANIZATION_STATUS",
+                "ORGANIZATION", id.toString(),
+                startedAt, "Status changed to " + request.getStatus());
 
         return OrganisationResponse.from(organization);
     }
@@ -112,9 +126,11 @@ public class OrganisationService {
         organization.setStatus(OrganizationStatus.DELETED);
         organization.setDeletedAt(LocalDateTime.now());
         organization.setUpdatedAt(LocalDateTime.now());
+
+        auditService.record(organization, "DELETE_ORGANIZATION",
+                "ORGANIZATION", id.toString(), startedAt,
+                "Organization soft-deleted");
     }
-
-
 
     @Transactional
     public TenantAdminResponse createTenantAdmin(Long organizationId, TenantAdminRequest request) {
@@ -122,8 +138,7 @@ public class OrganisationService {
         Organization organization = getOrganization(organizationId);
 
         if(managementUserRepository.findByOrganizationId(organizationId).isPresent()) {
-            throw new ApiException(HttpStatus.CONFLICT,
-                    "This organization already has a tenant administrator");
+            throw new ApiException(HttpStatus.CONFLICT, "This organization already has a tenant administrator");
         }
 
         if(managementUserRepository.existsByUsername(request.getUsername())) {
@@ -143,6 +158,10 @@ public class OrganisationService {
         user.setCreatedAt(LocalDateTime.now());
         user.setUpdatedAt(LocalDateTime.now());
         managementUserRepository.save(user);
+
+        auditService.record(organization, "CREATE_TENANT_ADMIN",
+                "MANAGEMENT_USER", user.getId().toString(),
+                startedAt, "Tenant administrator created");
 
         return TenantAdminResponse.from(user);
     }
@@ -167,6 +186,10 @@ public class OrganisationService {
         user.setEnabled(request.isEnabled());
         user.setUpdatedAt(LocalDateTime.now());
 
+        auditService.record(user.getOrganization(), "UPDATE_TENANT_ADMIN",
+                "MANAGEMENT_USER", user.getId().toString(), startedAt,
+                "Tenant administrator updated");
+
         return TenantAdminResponse.from(user);
     }
 
@@ -176,7 +199,42 @@ public class OrganisationService {
 
         ManagementUser user = getTenantAdminEntity(organizationId);
 
+        auditService.record(user.getOrganization(), "DELETE_TENANT_ADMIN",
+                "MANAGEMENT_USER", user.getId().toString(), startedAt,
+                "Tenant administrator deleted");
+
         managementUserRepository.delete(user);
+    }
+
+    @Transactional(readOnly = true)
+    public OrganisationResponse getOwnOrganization() {
+        return OrganisationResponse.from(tenantContext.getOrganization());
+    }
+
+    @Transactional
+    public OrganisationResponse updateOwnOrganization(TenantOrganizationRequest request) {
+        long startedAt = System.nanoTime();
+
+        Organization organization = tenantContext.getOrganization();
+
+        if(!organization.getName().equalsIgnoreCase(request.getName())
+                && organisationRepository.existsByNameIgnoreCase(request.getName())) {
+            throw new ApiException(HttpStatus.CONFLICT, "Organization name already exists");
+        }
+
+        organization.setName(request.getName());
+        organization.setUpdatedAt(LocalDateTime.now());
+
+        auditService.record(organization, "UPDATE_OWN_ORGANIZATION",
+                "ORGANIZATION", organization.getId().toString(), startedAt,
+                "Tenant updated its organization name");
+
+        return OrganisationResponse.from(organization);
+    }
+
+    private Organization getOrganization(Long id) {
+        return organisationRepository.findByIdAndStatusNot(id, OrganizationStatus.DELETED)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Organization not found"));
     }
 
     private ManagementUser getTenantAdminEntity(Long organizationId) {
@@ -185,15 +243,7 @@ public class OrganisationService {
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Tenant administrator not found"));
     }
 
-    private Organization getOrganization(Long id) {
-        return organisationRepository.findByIdAndStatusNot(id, OrganizationStatus.DELETED)
-                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Organization not found"));
-    }
-
-
-
-
-    private void checkUnique(String name, String slug, Long currentId){
+    private void checkUnique(String name, String slug, Long currentId) {
         if(organisationRepository.existsByNameIgnoreCase(name)) {
             Organization current = currentId == null ?
                     null : organisationRepository.findById(currentId).orElse(null);
@@ -212,6 +262,4 @@ public class OrganisationService {
             }
         }
     }
-
-
 }
