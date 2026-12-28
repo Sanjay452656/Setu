@@ -10,7 +10,14 @@ import org.springframework.kafka.config.TopicBuilder;
 public class KafkaConfig {
 
     @Bean
-    public NewTopic gatewayConfigurationTopic(@Value("${gateway.kafka.configuration-topic}") String topic){
+    public NewTopic gatewayConfigurationTopic(
+            @Value("${gateway.kafka.configuration-topic}") String topic) {
+        return TopicBuilder.name(topic).partitions(1).replicas(1).build();
+    }
+
+    @Bean
+    public NewTopic gatewayAccessTopic(
+            @Value("${gateway.kafka.access-topic}") String topic) {
         return TopicBuilder.name(topic).partitions(1).replicas(1).build();
     }
 }

@@ -15,6 +15,10 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
+import com.setu.smart_gateway_service.event.GatewayAccessEvent;
+import com.setu.smart_gateway_service.event.GatewayAccessEventPublisher;
+import com.setu.smart_gateway_service.exception.GatewayPolicyException;
+import java.time.Instant;
 
 import java.io.IOException;
 import java.net.URI;
@@ -36,28 +40,29 @@ public class GatewayService {
     private static final Set<String> EXCLUDED_REQUEST_HEADERS = Set.of(
             "connection", "keep-alive", "proxy-authenticate", "proxy-authorization",
             "te", "trailer", "transfer-encoding", "upgrade",
-            "host", "content-length", "expect", "http2-settings"
-    );
+            "host", "content-length", "expect", "http2-settings");
 
     private static final Set<String> EXCLUDED_RESPONSE_HEADERS = Set.of(
             "connection", "keep-alive", "proxy-authenticate", "proxy-authorization",
-            "te", "trailer", "transfer-encoding", "upgrade", "content-length"
-    );
+            "te", "trailer", "transfer-encoding", "upgrade", "content-length");
 
     private final RouteRegistry routeRegistry;
     private final ObjectMapper objectMapper;
     private final RateLimitService rateLimitService;
     private final IdempotencyService idempotencyService;
     private final HttpClient httpClient;
+    private final GatewayAccessEventPublisher accessEventPublisher;
 
     public GatewayService(RouteRegistry routeRegistry,
-                          ObjectMapper objectMapper,
-                          RateLimitService rateLimitService,
-                          IdempotencyService idempotencyService) {
+            ObjectMapper objectMapper,
+            RateLimitService rateLimitService,
+            IdempotencyService idempotencyService,
+            GatewayAccessEventPublisher accessEventPublisher) {
         this.routeRegistry = routeRegistry;
         this.objectMapper = objectMapper;
         this.rateLimitService = rateLimitService;
         this.idempotencyService = idempotencyService;
+        this.accessEventPublisher = accessEventPublisher;
         this.httpClient = HttpClient.newBuilder()
                 .connectTimeout(Duration.ofSeconds(5))
                 .followRedirects(HttpClient.Redirect.NEVER)
@@ -195,9 +200,30 @@ public class GatewayService {
                     idempotencyService.release(idempotency);
                 }
             }
+        } catch (GatewayPolicyException exception) {
+            outcome = exception.getOutcome();
+            statusCode = exception.getStatus().value();
+            return error(exception.getStatus(), exception.getMessage(),
+                    correlationId, policyHeaders);
         } finally {
-            // Phase 2 will publish an access event to Kafka right here!
             long durationMs = (System.nanoTime() - startedAt) / 1_000_000;
+
+            accessEventPublisher.publish(new GatewayAccessEvent(
+                    UUID.randomUUID().toString(),
+                    route == null ? null : route.getOrganizationId(),
+                    route == null ? null : route.getRouteId(),
+                    request.getMethod(),
+                    request.getRequestURI(),
+                    statusCode,
+                    outcome,
+                    rateLimited,
+                    idempotencyReplayed,
+                    durationMs,
+                    clientIp,
+                    correlationId,
+                    Instant.now()
+            ));
+
             log.debug("gateway request route={} method={} path={} status={} outcome={} rateLimited={} replayed={} durationMs={} correlationId={}",
                     route == null ? "none" : route.getRouteId(),
                     request.getMethod(),
@@ -240,11 +266,11 @@ public class GatewayService {
     }
 
     private HttpRequest buildUpstreamRequest(HttpServletRequest request,
-                                             GatewayRoute route,
-                                             URI targetUri,
-                                             byte[] body,
-                                             String correlationId,
-                                             String clientIp) {
+            GatewayRoute route,
+            URI targetUri,
+            byte[] body,
+            String correlationId,
+            String clientIp) {
         Map<String, List<String>> headers = new LinkedHashMap<>();
 
         Enumeration<String> headerNames = request.getHeaderNames();
@@ -312,9 +338,9 @@ public class GatewayService {
     }
 
     private HttpHeaders buildResponseHeaders(HttpResponse<byte[]> upstreamResponse,
-                                             GatewayRoute route,
-                                             HttpHeaders policyHeaders,
-                                             String correlationId) {
+            GatewayRoute route,
+            HttpHeaders policyHeaders,
+            String correlationId) {
         HttpHeaders responseHeaders = new HttpHeaders();
 
         upstreamResponse.headers().map().forEach((name, values) -> {
@@ -395,9 +421,9 @@ public class GatewayService {
     }
 
     private ResponseEntity<byte[]> error(HttpStatus status,
-                                         String message,
-                                         String correlationId,
-                                         HttpHeaders additionalHeaders) {
+            String message,
+            String correlationId,
+            HttpHeaders additionalHeaders) {
         GatewayErrorResponse response = new GatewayErrorResponse(
                 status.value(), message, correlationId, LocalDateTime.now());
 

@@ -16,6 +16,7 @@ import java.util.UUID;
 
 @RestControllerAdvice
 public class GatewayExceptionHandler {
+    
 
     private static final Logger log = LoggerFactory.getLogger(GatewayExceptionHandler.class);
 
