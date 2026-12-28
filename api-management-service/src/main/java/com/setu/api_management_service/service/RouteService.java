@@ -69,7 +69,7 @@ public class RouteService {
         apiRouteRepository.save(route);
 
         saveVersion(route, "CREATED");
-
+        
         auditService.record(organization, "CREATE_ROUTE",
                 "API_ROUTE", route.getRouteId(), startedAt,
                 "Route configuration version 1 created");
