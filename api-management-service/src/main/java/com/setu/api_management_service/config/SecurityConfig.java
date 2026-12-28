@@ -1,7 +1,6 @@
 package com.setu.api_management_service.config;
 
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.security.oauth2.server.resource.autoconfigure.OAuth2ResourceServerProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.convert.converter.Converter;

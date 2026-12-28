@@ -123,7 +123,7 @@ public class OrganizationService {
                 "ORGANIZATION", id.toString(),
                 startedAt, "Status changed to " + request.getStatus());
 
-        gatewayConfigurationEventService.publish("ORGANIZATION" + request.getStatus(), organization.getId(), null, null);
+        gatewayConfigurationEventService.publish("ORGANIZATION_" + request.getStatus(), organization.getId(), null, null);
 
         return OrganisationResponse.from(organization);
     }
