@@ -1,5 +1,6 @@
 package com.setu.smart_gateway_service.contoller;
 
+import com.setu.smart_gateway_service.service.GatewayService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestMapping;
