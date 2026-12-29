@@ -127,6 +127,21 @@ cd frontend; npm install; npm run dev
 
 ---
 
+## Local Benchmarks
+
+Measured locally on Windows (Java 21, Docker Redis 8 + Kafka 4.4, local PostgreSQL 18, Node.js `fetch` load harness with a 50-request warmup against an in-process mock upstream on `127.0.0.1:9000`):
+
+| Benchmark | Result | What It Proves |
+|---|---|---|
+| **Throughput (`n=500`, `c=20`)** | `145.2 req/s` through Setu vs `484.7 req/s` direct (`500/500` HTTP `200`) | Full proxy pipeline (routing, Redis Lua rate limit, header rules, async Kafka emit) under load |
+| **Proxy Latency (`n=500`, `c=20`)** | `p50: 114.0 ms` (vs `36.9 ms` direct, `+77.2 ms` overhead) · `p95: 283.9 ms` | Local Windows → Docker WSL2 loopback adds Redis hop overhead; much lower on same-VPC Linux |
+| **Rate-Limit Concurrency** | `10` × `200`, `40` × `429` (50 simultaneous GETs, `limit=10/min`, `137.6 ms` total) | Atomic Redis Lua script (`INCR` + `EXPIRE` + `TTL`) — **0 race-condition leaks** |
+| **`POST` Idempotency Concurrency** | `1` × `201`, `19` × `409` (20 simultaneous identical `POST`s, `1` unique upstream write) | Atomic Redis `SET NX EX` lock prevents double execution |
+| **Idempotency Replay Speedup** | `136.6 ms` → **`21.2 ms`** avg (`n=5`, **`84.5%` faster**, `5/5` `X-Idempotency-Replayed: true`) | Cached Redis replay bypasses a `100 ms` upstream call; payload mismatch returns `422` |
+| **Kafka Hot-Reload Latency** | **`70–76 ms`** end-to-end (`72 ms` avg across 3 routes; `2–17 ms` Kafka broker delivery) | Zero-restart `AFTER_COMMIT` config sync → HTTP refetch → `AtomicReference` swap |
+
+---
+
 ## Testing
 
 Unit tests run without external Postgres/Mongo/Redis/Kafka (using Mockito and an embedded JDK `HttpServer`):
