@@ -23,8 +23,8 @@
 .env
 .env.*
 !.env.example
+!.env.prod.example
 
-application.properties
 application-local.properties
 application-prod.properties
 application-secret.properties

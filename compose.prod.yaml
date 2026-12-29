@@ -1,0 +1,106 @@
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    logging: *default-logging
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      API_DOMAIN: ${API_DOMAIN}
+      ANALYTICS_DOMAIN: ${ANALYTICS_DOMAIN}
+      GATEWAY_DOMAIN: ${GATEWAY_DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - api-management-service
+      - analytics-service
+      - smart-gateway-service
+
+  api-management-service:
+    build: ./api-management-service
+    restart: unless-stopped
+    logging: *default-logging
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xmx256m -Xms128m"
+      SETU_DB_URL: ${SETU_DB_URL}
+      SETU_DB_USERNAME: ${SETU_DB_USERNAME}
+      SETU_DB_PASSWORD: ${SETU_DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRATION_SECONDS: ${JWT_EXPIRATION_SECONDS:-3600}
+      GATEKEEPER_KAFKA_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS}
+      GATEKEEPER_CONFIGURATION_TOPIC: ${GATEKEEPER_CONFIGURATION_TOPIC:-gateway-configuration-events}
+      APP_CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS}
+
+  analytics-service:
+    build: ./analytics-service
+    restart: unless-stopped
+    logging: *default-logging
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xmx256m -Xms128m"
+      SETU_MONGO_URI: ${SETU_MONGO_URI}
+      JWT_SECRET: ${JWT_SECRET}
+      GATEKEEPER_KAFKA_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS}
+      GATEKEEPER_ACCESS_TOPIC: ${GATEKEEPER_ACCESS_TOPIC:-gateway-access-events}
+      GATEKEEPER_ANALYTICS_GROUP: ${GATEKEEPER_ANALYTICS_GROUP:-analytics-service-events}
+      APP_CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS}
+
+  smart-gateway-service:
+    build: ./smart-gateway-service
+    restart: unless-stopped
+    logging: *default-logging
+    depends_on:
+      - api-management-service
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xmx256m -Xms128m"
+      GATEKEEPER_MANAGEMENT_URL: http://api-management-service:8081
+      GATEKEEPER_GATEWAY_USERNAME: ${GATEKEEPER_GATEWAY_USERNAME:-gateway-service}
+      GATEKEEPER_GATEWAY_PASSWORD: ${GATEKEEPER_GATEWAY_PASSWORD}
+      GATEKEEPER_KAFKA_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS}
+      GATEKEEPER_CONFIGURATION_TOPIC: ${GATEKEEPER_CONFIGURATION_TOPIC:-gateway-configuration-events}
+      GATEKEEPER_CONFIGURATION_GROUP: ${GATEKEEPER_CONFIGURATION_GROUP:-smart-gateway-configuration}
+      GATEKEEPER_ACCESS_TOPIC: ${GATEKEEPER_ACCESS_TOPIC:-gateway-access-events}
+      SPRING_DATA_REDIS_HOST: ${REDIS_HOST:-redis}
+      SPRING_DATA_REDIS_PORT: ${REDIS_PORT:-6379}
+      APP_CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS}
+
+  # Optional: start with `docker compose -f compose.prod.yaml --profile self-hosted up -d --build`
+  # Recommended to offload Kafka to a free tier (Aiven/Confluent) on t3.small (2 GB RAM)
+  redis:
+    image: redis:8-alpine
+    profiles: ["self-hosted"]
+    restart: unless-stopped
+    logging: *default-logging
+    command: ["redis-server", "--maxmemory", "64mb", "--maxmemory-policy", "noeviction"]
+
+  kafka:
+    image: apache/kafka:4.4.0
+    profiles: ["self-hosted"]
+    restart: unless-stopped
+    logging: *default-logging
+    environment:
+      KAFKA_HEAP_OPTS: "-Xmx384m -Xms256m"
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_NUM_PARTITIONS: 1
+
+volumes:
+  caddy_data:
+  caddy_config:
