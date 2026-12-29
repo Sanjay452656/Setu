@@ -1,14 +1,14 @@
 import { cn } from '../lib/utils';
 
-type Tone = 'emerald' | 'amber' | 'rose' | 'slate' | 'indigo' | 'sky';
+type Tone = 'emerald' | 'amber' | 'rose' | 'slate' | 'teal' | 'sky';
 
 const tones: Record<Tone, string> = {
-  emerald: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
-  amber: 'bg-amber-50 text-amber-700 ring-amber-200',
-  rose: 'bg-rose-50 text-rose-700 ring-rose-200',
-  slate: 'bg-slate-100 text-slate-700 ring-slate-200',
-  indigo: 'bg-indigo-50 text-indigo-700 ring-indigo-200',
-  sky: 'bg-sky-50 text-sky-700 ring-sky-200',
+  emerald: 'bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]',
+  amber: 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]',
+  rose: 'bg-[#FFF1F2] text-[#BE123C] border-[#FECDD3]',
+  slate: 'bg-[#F3F3EF] text-[#4A4A45] border-[#DFDFD8]',
+  teal: 'bg-[#F0FDFA] text-[#0F766E] border-[#99F6E4]',
+  sky: 'bg-[#F0F9FF] text-[#0369A1] border-[#BAE6FD]',
 };
 
 export function Badge({
@@ -23,9 +23,9 @@ export function Badge({
   return (
     <span
       className={cn(
-        'inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium ring-1 ring-inset',
+        'inline-flex items-center rounded border px-1.5 py-0.5 text-[11px] font-medium leading-tight tracking-tight',
         tones[tone],
-        mono && 'font-mono',
+        mono && 'font-mono tabular-nums',
       )}
     >
       {children}
@@ -57,7 +57,7 @@ export function httpStatusTone(code: number): Tone {
 export function methodTone(method: string): Tone {
   switch (method.toUpperCase()) {
     case 'GET':
-      return 'sky';
+      return 'teal';
     case 'POST':
       return 'emerald';
     case 'PUT':

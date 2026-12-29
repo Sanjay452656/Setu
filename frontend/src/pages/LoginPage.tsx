@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, Network } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { ANALYTICS_URL, api, GATEWAY_URL, MANAGEMENT_URL } from '../lib/api';
 import { useAuth } from '../lib/auth';
+import { SetuLogo } from '../components/SetuLogo';
 
 export function LoginPage() {
   const { login, session } = useAuth();
@@ -45,7 +46,7 @@ export function LoginPage() {
       } else if (next.role === 'TENANT_ADMIN') {
         navigate('/tenant/routes');
       } else {
-        setError('This console supports PLATFORM_ADMIN and TENANT_ADMIN accounts.');
+        setError('This console is for platform and organization administrators.');
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Sign-in failed');
@@ -55,71 +56,136 @@ export function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-slate-950 px-4">
-      <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-2xl ring-1 ring-slate-200/10">
-        <div className="mb-7 flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
-            <Network className="h-5 w-5" />
-          </div>
-          <div>
-            <h1 className="text-lg font-semibold tracking-tight text-slate-900">Setu Console</h1>
-            <p className="text-xs text-slate-500">Multi-tenant API gateway control plane</p>
-          </div>
+    <div className="grid min-h-screen grid-cols-1 bg-[#F7F7F5] lg:grid-cols-12">
+      {/* Left editorial explanation panel */}
+      <section className="flex flex-col justify-between border-b border-[#E2E2DA] bg-[#EFEFEB] px-7 py-10 sm:px-12 lg:col-span-7 lg:border-b-0 lg:border-r lg:px-16 lg:py-12">
+        <div className="flex items-center gap-2.5">
+          <SetuLogo size={30} />
+          <span className="text-lg font-semibold tracking-tight text-[#151514]">setu</span>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="mb-1.5 block text-xs font-medium text-slate-700">Username</label>
-            <input
-              type="text"
-              required
-              autoFocus
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              placeholder="platform-admin or tenant admin"
-              className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-            />
-          </div>
-          <div>
-            <label className="mb-1.5 block text-xs font-medium text-slate-700">Password</label>
-            <input
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-              className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-            />
-          </div>
+        <div className="my-12 max-w-lg lg:my-0">
+          <p className="text-xs font-medium uppercase tracking-[0.12em] text-[#0F766E]">
+            API Gateway Console
+          </p>
+          <h1 className="mt-3 text-3xl font-semibold leading-[1.18] tracking-tight text-[#151514] sm:text-4xl">
+            One front door for every organization’s APIs.
+          </h1>
+          <p className="mt-5 text-[15px] leading-relaxed text-[#4E4E48]">
+            Setu sits between your callers and your backend services. Instead of rewriting
+            traffic limits, duplicate-request protection, and request headers inside every
+            application, teams manage those rules here in one place.
+          </p>
+          <p className="mt-3.5 text-[15px] leading-relaxed text-[#4E4E48]">
+            It was built so multiple organizations can share the same gateway safely—each
+            gets its own route prefix, its own settings, and its own usage history.
+          </p>
 
-          {error && (
-            <div className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700">
-              {error}
+          <div className="mt-8 grid grid-cols-1 gap-4 border-t border-[#DADAD1] pt-6 sm:grid-cols-2">
+            <div>
+              <h2 className="text-sm font-semibold text-[#151514]">Platform admins</h2>
+              <p className="mt-1 text-xs leading-relaxed text-[#5E5E57]">
+                Create and activate organizations, assign their admin accounts, and review
+                traffic across the whole platform.
+              </p>
             </div>
-          )}
-
-          <button
-            type="submit"
-            disabled={submitting}
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-700 disabled:opacity-60"
-          >
-            {submitting ? 'Signing in…' : 'Sign in'}
-            <ArrowRight className="h-4 w-4" />
-          </button>
-        </form>
-
-        <div className="mt-7 flex items-center justify-between border-t border-slate-100 pt-4 text-[11px] text-slate-500">
-          <HealthDot label="Management" ok={health.mgmt} />
-          <HealthDot label="Gateway" ok={health.gw} />
-          <HealthDot label="Analytics" ok={health.an} />
+            <div>
+              <h2 className="text-sm font-semibold text-[#151514]">Organization admins</h2>
+              <p className="mt-1 text-xs leading-relaxed text-[#5E5E57]">
+                Publish routes, set rate limits and timeouts, test live requests, and track
+                errors, version history, and audit logs.
+              </p>
+            </div>
+          </div>
         </div>
-      </div>
+
+        <p className="text-xs text-[#6B6B64]">
+          “Setu” means bridge — connecting incoming client traffic to the right service.
+        </p>
+      </section>
+
+      {/* Right sign-in panel */}
+      <section className="flex flex-col justify-center px-6 py-12 sm:px-12 lg:col-span-5 lg:px-14">
+        <div className="mx-auto w-full max-w-sm">
+          <h2 className="text-xl font-semibold tracking-tight text-[#151514]">Sign in</h2>
+          <p className="mt-1 text-sm text-[#61615B]">
+            Enter the username and password assigned to your account.
+          </p>
+
+          <form onSubmit={handleSubmit} className="mt-7 space-y-4">
+            <div>
+              <label
+                htmlFor="username"
+                className="mb-1.5 block text-xs font-medium text-[#3F3F3A]"
+              >
+                Username
+              </label>
+              <input
+                id="username"
+                type="text"
+                required
+                autoFocus
+                autoComplete="username"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                placeholder="e.g. demo-admin"
+                className="w-full rounded-md border border-[#D4D4CC] bg-white px-3 py-2 text-sm text-[#151514] outline-none transition placeholder:text-[#9A9A91] focus:border-[#0F766E] focus:ring-2 focus:ring-[#0D9488]/15"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="password"
+                className="mb-1.5 block text-xs font-medium text-[#3F3F3A]"
+              >
+                Password
+              </label>
+              <input
+                id="password"
+                type="password"
+                required
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter your password"
+                className="w-full rounded-md border border-[#D4D4CC] bg-white px-3 py-2 text-sm text-[#151514] outline-none transition placeholder:text-[#9A9A91] focus:border-[#0F766E] focus:ring-2 focus:ring-[#0D9488]/15"
+              />
+            </div>
+
+            {error && (
+              <div className="rounded-md border border-[#FECDD3] bg-[#FFF1F2] px-3 py-2 text-xs text-[#BE123C]">
+                {error}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className="flex w-full items-center justify-center gap-2 rounded-md bg-[#0F766E] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#115E59] disabled:opacity-60"
+            >
+              {submitting ? 'Signing in…' : 'Continue to console'}
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          </form>
+
+          <div className="mt-8 border-t border-[#E4E4DC] pt-4">
+            <div className="mb-2 text-[11px] font-medium uppercase tracking-wider text-[#7A7A72]">
+              Service status
+            </div>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#595952]">
+              <HealthDot label="Management" ok={health.mgmt} />
+              <HealthDot label="Gateway" ok={health.gw} />
+              <HealthDot label="Analytics" ok={health.an} />
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
 
 function HealthDot({ label, ok }: { label: string; ok: boolean | null }) {
-  const color = ok === null ? 'bg-slate-300' : ok ? 'bg-emerald-500' : 'bg-rose-500';
+  const color = ok === null ? 'bg-[#C4C4BC]' : ok ? 'bg-[#0D9488]' : 'bg-[#BE123C]';
   return (
     <span className="inline-flex items-center gap-1.5">
       <span className={`h-2 w-2 rounded-full ${color}`} />

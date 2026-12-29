@@ -1,15 +1,22 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 @layer base {
-  body {
+  html, body {
     font-family: var(--font-sans);
+    background-color: #f7f7f5;
+    color: #151514;
   }
+
   code, pre, .font-mono {
     font-family: var(--font-mono);
   }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }

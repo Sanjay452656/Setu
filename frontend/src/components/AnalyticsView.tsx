@@ -89,30 +89,30 @@ export function AnalyticsView({ scope }: { scope: 'platform' | 'tenant' }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E3E3DC] pb-4">
         <div>
-          <h1 className="text-xl font-semibold text-slate-900">
-            {scope === 'platform' ? 'Platform Analytics' : 'Usage Analytics'}
+          <h1 className="text-xl font-semibold tracking-tight text-[#151514]">
+            {scope === 'platform' ? 'Platform analytics' : 'Usage analytics'}
           </h1>
-          <p className="mt-0.5 text-sm text-slate-500">
-            Real-time gateway access metrics ingested from Kafka into MongoDB.
+          <p className="mt-1 text-sm text-[#61615B]">
+            Request volume, error counts, rate limits, and response timing.
           </p>
         </div>
         <button
           type="button"
           onClick={() => void load()}
-          className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-xs transition hover:bg-slate-50"
+          className="inline-flex items-center gap-1.5 rounded-md border border-[#D4D4CC] bg-white px-3 py-1.5 text-xs font-medium text-[#2F2F2C] transition hover:border-[#B8B8AE] hover:text-[#151514]"
         >
-          <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
           Refresh
         </button>
       </div>
 
       {/* Filters */}
-      <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 rounded-lg border border-[#E2E2DA] bg-white p-3.5 sm:grid-cols-2 lg:grid-cols-4">
         {scope === 'platform' && (
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-600">
+            <label className="mb-1 block text-[11px] font-medium uppercase tracking-wider text-[#707069]">
               Organization
             </label>
             <select
@@ -121,7 +121,7 @@ export function AnalyticsView({ scope }: { scope: 'platform' | 'tenant' }) {
                 setPage(0);
                 setOrganizationId(e.target.value);
               }}
-              className="w-full rounded-lg border border-slate-200 px-3 py-1.5 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+              className="w-full rounded-md border border-[#D4D4CC] bg-[#FAFAF8] px-2.5 py-1.5 text-xs text-[#151514] outline-none focus:border-[#0F766E] focus:bg-white focus:ring-2 focus:ring-[#0D9488]/15"
             >
               <option value="">All organizations</option>
               {orgs.map((o) => (
@@ -133,22 +133,24 @@ export function AnalyticsView({ scope }: { scope: 'platform' | 'tenant' }) {
           </div>
         )}
         <div>
-          <label className="mb-1 block text-xs font-medium text-slate-600">
-            Route ID filter
+          <label className="mb-1 block text-[11px] font-medium uppercase tracking-wider text-[#707069]">
+            Route ID
           </label>
           <input
             type="text"
-            placeholder="e.g. orders"
+            placeholder="e.g. demo-users"
             value={routeId}
             onChange={(e) => {
               setPage(0);
               setRouteId(e.target.value);
             }}
-            className="w-full rounded-lg border border-slate-200 px-3 py-1.5 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+            className="w-full rounded-md border border-[#D4D4CC] bg-[#FAFAF8] px-2.5 py-1.5 font-mono text-xs text-[#151514] outline-none focus:border-[#0F766E] focus:bg-white focus:ring-2 focus:ring-[#0D9488]/15"
           />
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium text-slate-600">From</label>
+          <label className="mb-1 block text-[11px] font-medium uppercase tracking-wider text-[#707069]">
+            From
+          </label>
           <input
             type="datetime-local"
             value={from}
@@ -156,11 +158,13 @@ export function AnalyticsView({ scope }: { scope: 'platform' | 'tenant' }) {
               setPage(0);
               setFrom(e.target.value);
             }}
-            className="w-full rounded-lg border border-slate-200 px-3 py-1.5 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+            className="w-full rounded-md border border-[#D4D4CC] bg-[#FAFAF8] px-2.5 py-1.5 text-xs text-[#151514] outline-none focus:border-[#0F766E] focus:bg-white focus:ring-2 focus:ring-[#0D9488]/15"
           />
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium text-slate-600">To</label>
+          <label className="mb-1 block text-[11px] font-medium uppercase tracking-wider text-[#707069]">
+            To
+          </label>
           <input
             type="datetime-local"
             value={to}
@@ -168,59 +172,57 @@ export function AnalyticsView({ scope }: { scope: 'platform' | 'tenant' }) {
               setPage(0);
               setTo(e.target.value);
             }}
-            className="w-full rounded-lg border border-slate-200 px-3 py-1.5 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+            className="w-full rounded-md border border-[#D4D4CC] bg-[#FAFAF8] px-2.5 py-1.5 text-xs text-[#151514] outline-none focus:border-[#0F766E] focus:bg-white focus:ring-2 focus:ring-[#0D9488]/15"
           />
         </div>
       </div>
 
       {error && (
-        <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+        <div className="rounded-md border border-[#FECDD3] bg-[#FFF1F2] px-4 py-2.5 text-xs text-[#BE123C]">
           {error}
         </div>
       )}
 
-      {/* KPI Cards */}
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-6">
-        <KpiCard label="Total Requests" value={summary?.totalRequests ?? 0} />
-        <KpiCard label="Success Rate" value={`${successRate}%`} accent="emerald" />
+      {/* KPI Strip */}
+      <div className="grid grid-cols-2 divide-y divide-[#E5E5DD] overflow-hidden rounded-lg border border-[#E2E2DA] bg-white sm:grid-cols-3 lg:grid-cols-6 lg:divide-x lg:divide-y-0">
+        <KpiCard label="Requests" value={summary?.totalRequests ?? 0} />
+        <KpiCard label="Success rate" value={`${successRate}%`} accent="teal" />
         <KpiCard label="Errors" value={summary?.errorCount ?? 0} accent="rose" />
-        <KpiCard label="Rate Limited" value={summary?.rateLimitedCount ?? 0} accent="amber" />
-        <KpiCard
-          label="Avg Latency"
-          value={`${summary?.averageDurationMs ?? 0} ms`}
-        />
-        <KpiCard label="Max Latency" value={`${summary?.maxDurationMs ?? 0} ms`} />
+        <KpiCard label="Rate limited" value={summary?.rateLimitedCount ?? 0} accent="amber" />
+        <KpiCard label="Avg latency" value={`${summary?.averageDurationMs ?? 0} ms`} />
+        <KpiCard label="Max latency" value={`${summary?.maxDurationMs ?? 0} ms`} />
       </div>
 
-      {/* Top Routes Chart */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-slate-900">Top Routes by Volume</h2>
-          <span className="text-xs text-slate-500">
-            Replayed via idempotency: {summary?.idempotencyReplayedCount ?? 0}
+      {/* Chart */}
+      <div className="rounded-lg border border-[#E2E2DA] bg-white p-5">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-sm font-semibold text-[#151514]">Traffic by route</h2>
+          <span className="font-mono text-xs text-[#66665F] tabular-nums">
+            replayed: {summary?.idempotencyReplayedCount ?? 0}
           </span>
         </div>
         {routes.length === 0 ? (
-          <div className="flex h-48 items-center justify-center text-sm text-slate-400">
-            No route traffic recorded in this range.
+          <div className="flex h-48 items-center justify-center text-sm text-[#8A8A82]">
+            No route traffic recorded in this window.
           </div>
         ) : (
           <div className="h-60">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={routes} margin={{ top: 4, right: 12, left: -12, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                <XAxis dataKey="routeId" tick={{ fontSize: 12, fill: '#475569' }} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: '#475569' }} />
+                <CartesianGrid strokeDasharray="2 3" stroke="#E7E7E0" vertical={false} />
+                <XAxis dataKey="routeId" tick={{ fontSize: 11, fill: '#595952' }} axisLine={{ stroke: '#DFDFD8' }} tickLine={false} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#595952' }} axisLine={false} tickLine={false} />
                 <Tooltip
                   contentStyle={{
-                    borderRadius: '8px',
-                    border: '1px solid #e2e8f0',
+                    borderRadius: '6px',
+                    border: '1px solid #DFDFD8',
+                    boxShadow: '0 4px 12px rgba(0,0,0,0.06)',
                     fontSize: '12px',
                   }}
                 />
-                <Bar dataKey="requestCount" name="Requests" fill="#6366f1" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="errorCount" name="Errors" fill="#f43f5e" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="rateLimitedCount" name="Rate Limited" fill="#f59e0b" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="requestCount" name="Requests" fill="#0F766E" radius={[3, 3, 0, 0]} />
+                <Bar dataKey="errorCount" name="Errors" fill="#BE123C" radius={[3, 3, 0, 0]} />
+                <Bar dataKey="rateLimitedCount" name="Rate limited" fill="#B45309" radius={[3, 3, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -228,64 +230,64 @@ export function AnalyticsView({ scope }: { scope: 'platform' | 'tenant' }) {
       </div>
 
       {/* Events table */}
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5">
-          <h2 className="text-sm font-semibold text-slate-900">Access Events</h2>
-          <span className="text-xs text-slate-500">
-            {events?.totalElements ?? 0} total events
+      <div className="overflow-hidden rounded-lg border border-[#E2E2DA] bg-white">
+        <div className="flex items-center justify-between border-b border-[#E7E7E1] px-4 py-3">
+          <h2 className="text-sm font-semibold text-[#151514]">Recent requests</h2>
+          <span className="font-mono text-xs text-[#66665F] tabular-nums">
+            {events?.totalElements ?? 0} total
           </span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 text-xs font-medium uppercase tracking-wide text-slate-500">
+            <thead className="border-b border-[#E7E7E1] bg-[#F8F8F5] text-[11px] font-medium uppercase tracking-wider text-[#6A6A62]">
               <tr>
-                <th className="px-4 py-3">Time</th>
-                <th className="px-4 py-3">Method</th>
-                <th className="px-4 py-3">Path</th>
-                <th className="px-4 py-3">Route</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3">Outcome</th>
-                <th className="px-4 py-3 text-right">Latency</th>
+                <th className="px-4 py-2.5">Time</th>
+                <th className="px-4 py-2.5">Method</th>
+                <th className="px-4 py-2.5">Path</th>
+                <th className="px-4 py-2.5">Route</th>
+                <th className="px-4 py-2.5">Status</th>
+                <th className="px-4 py-2.5">Outcome</th>
+                <th className="px-4 py-2.5 text-right">Duration</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-[#EEEEE8]">
               {(events?.content ?? []).length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-4 py-10 text-center text-sm text-slate-400">
+                  <td colSpan={7} className="px-4 py-10 text-center text-sm text-[#8A8A82]">
                     {loading ? 'Loading events…' : 'No access events found.'}
                   </td>
                 </tr>
               ) : (
                 events!.content.map((evt) => (
-                  <tr key={evt.eventId} className="hover:bg-slate-50/70">
-                    <td className="whitespace-nowrap px-4 py-3 text-xs text-slate-500">
+                  <tr key={evt.eventId} className="hover:bg-[#FAFAF7]">
+                    <td className="whitespace-nowrap px-4 py-2.5 text-xs text-[#6A6A62] tabular-nums">
                       {formatDateTime(evt.occurredAt)}
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-2.5">
                       <Badge tone={methodTone(evt.method)} mono>
                         {evt.method}
                       </Badge>
                     </td>
-                    <td className="max-w-xs truncate px-4 py-3 font-mono text-xs text-slate-800">
+                    <td className="max-w-xs truncate px-4 py-2.5 font-mono text-xs text-[#151514]">
                       {evt.path}
                     </td>
-                    <td className="px-4 py-3 font-mono text-xs text-slate-600">
+                    <td className="px-4 py-2.5 font-mono text-xs text-[#5E5E57]">
                       {evt.routeId ?? '—'}
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-2.5">
                       <Badge tone={httpStatusTone(evt.statusCode)} mono>
                         {evt.statusCode}
                       </Badge>
                     </td>
-                    <td className="px-4 py-3 text-xs text-slate-600">
+                    <td className="px-4 py-2.5 text-xs text-[#4F4F49]">
                       {evt.outcome}
                       {evt.idempotencyReplayed && (
-                        <span className="ml-1.5 rounded bg-indigo-50 px-1.5 py-0.5 text-[10px] font-medium text-indigo-700">
+                        <span className="ml-1.5 rounded border border-[#99F6E4] bg-[#F0FDFA] px-1 py-0.5 text-[10px] font-medium text-[#0F766E]">
                           replayed
                         </span>
                       )}
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-xs text-slate-600">
+                    <td className="whitespace-nowrap px-4 py-2.5 text-right font-mono text-xs text-[#4F4F49] tabular-nums">
                       {evt.durationMs} ms
                     </td>
                   </tr>
@@ -295,16 +297,16 @@ export function AnalyticsView({ scope }: { scope: 'platform' | 'tenant' }) {
           </table>
         </div>
         {events && events.totalPages > 1 && (
-          <div className="flex items-center justify-between border-t border-slate-200 px-5 py-3 text-xs text-slate-600">
-            <span>
+          <div className="flex items-center justify-between border-t border-[#E7E7E1] px-4 py-2.5 text-xs text-[#61615B]">
+            <span className="tabular-nums">
               Page {events.number + 1} of {events.totalPages}
             </span>
-            <div className="flex gap-2">
+            <div className="flex gap-1.5">
               <button
                 type="button"
                 disabled={page === 0}
                 onClick={() => setPage((p) => Math.max(0, p - 1))}
-                className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2.5 py-1 hover:bg-slate-50 disabled:opacity-40"
+                className="inline-flex items-center gap-1 rounded-md border border-[#D4D4CC] bg-white px-2.5 py-1 hover:bg-[#F5F5F0] disabled:opacity-40"
               >
                 <ChevronLeft className="h-3.5 w-3.5" /> Prev
               </button>
@@ -312,7 +314,7 @@ export function AnalyticsView({ scope }: { scope: 'platform' | 'tenant' }) {
                 type="button"
                 disabled={page + 1 >= events.totalPages}
                 onClick={() => setPage((p) => p + 1)}
-                className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2.5 py-1 hover:bg-slate-50 disabled:opacity-40"
+                className="inline-flex items-center gap-1 rounded-md border border-[#D4D4CC] bg-white px-2.5 py-1 hover:bg-[#F5F5F0] disabled:opacity-40"
               >
                 Next <ChevronRight className="h-3.5 w-3.5" />
               </button>
@@ -331,20 +333,24 @@ function KpiCard({
 }: {
   label: string;
   value: string | number;
-  accent?: 'emerald' | 'rose' | 'amber';
+  accent?: 'teal' | 'rose' | 'amber';
 }) {
   const color =
-    accent === 'emerald'
-      ? 'text-emerald-600'
+    accent === 'teal'
+      ? 'text-[#0F766E]'
       : accent === 'rose'
-        ? 'text-rose-600'
+        ? 'text-[#BE123C]'
         : accent === 'amber'
-          ? 'text-amber-600'
-          : 'text-slate-900';
+          ? 'text-[#B45309]'
+          : 'text-[#151514]';
   return (
-    <div className="rounded-xl border border-slate-200 bg-white px-4 py-4">
-      <div className="text-xs font-medium text-slate-500">{label}</div>
-      <div className={`mt-1.5 text-2xl font-semibold tracking-tight ${color}`}>{value}</div>
+    <div className="px-4 py-3.5">
+      <div className="text-[11px] font-medium uppercase tracking-wider text-[#707069]">
+        {label}
+      </div>
+      <div className={`mt-1 text-xl font-semibold tracking-tight tabular-nums ${color}`}>
+        {value}
+      </div>
     </div>
   );
 }

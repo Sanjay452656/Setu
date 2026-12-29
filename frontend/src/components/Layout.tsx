@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   Activity,
@@ -5,12 +6,14 @@ import {
   FileClock,
   FlaskConical,
   LogOut,
-  Network,
+  Menu,
   Route,
   Settings,
+  X,
 } from 'lucide-react';
 import { useAuth } from '../lib/auth';
 import { cn } from '../lib/utils';
+import { SetuLogo } from './SetuLogo';
 
 interface NavItem {
   to: string;
@@ -25,81 +28,137 @@ const platformNav: NavItem[] = [
 
 const tenantNav: NavItem[] = [
   { to: '/tenant/routes', label: 'Routes', icon: Route },
-  { to: '/tenant/tester', label: 'Gateway Tester', icon: FlaskConical },
+  { to: '/tenant/tester', label: 'Tester', icon: FlaskConical },
   { to: '/tenant/analytics', label: 'Analytics', icon: Activity },
-  { to: '/tenant/audit', label: 'Audit Log', icon: FileClock },
+  { to: '/tenant/audit', label: 'Audit log', icon: FileClock },
   { to: '/tenant/organization', label: 'Organization', icon: Settings },
 ];
 
 export function Layout() {
   const { session, logout } = useAuth();
   const navigate = useNavigate();
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   const items = session?.role === 'PLATFORM_ADMIN' ? platformNav : tenantNav;
+  const roleLabel = session?.role === 'PLATFORM_ADMIN' ? 'Platform admin' : 'Tenant admin';
 
   const handleLogout = () => {
     logout();
     navigate('/login');
   };
 
-  return (
-    <div className="flex min-h-screen bg-slate-50">
-      <aside className="fixed inset-y-0 left-0 flex w-64 flex-col bg-slate-900 text-slate-300">
-        <div className="flex h-16 items-center gap-3 border-b border-slate-800 px-5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-500 text-white shadow-sm">
-            <Network className="h-5 w-5" />
-          </div>
-          <div>
-            <div className="text-sm font-semibold tracking-tight text-white">Setu</div>
-            <div className="text-[11px] text-slate-400">
-              {session?.role === 'PLATFORM_ADMIN' ? 'Platform Console' : 'Tenant Console'}
+  const sidebarContent = (
+    <div className="flex h-full flex-col bg-[#EFEFEB] text-[#2F2F2C]">
+      <div className="flex h-14 items-center justify-between border-b border-[#E0E0D9] px-4">
+        <div className="flex items-center gap-2.5">
+          <SetuLogo size={26} />
+          <div className="leading-none">
+            <div className="text-[15px] font-semibold tracking-tight text-[#151514]">setu</div>
+            <div className="mt-0.5 text-[11px] text-[#66665F]">
+              {session?.role === 'PLATFORM_ADMIN' ? 'Platform' : 'Tenant console'}
             </div>
           </div>
         </div>
+        <button
+          type="button"
+          onClick={() => setMobileOpen(false)}
+          className="rounded p-1 text-[#66665F] hover:bg-[#E4E4DD] lg:hidden"
+          aria-label="Close navigation"
+        >
+          <X className="h-4 w-4" />
+        </button>
+      </div>
 
-        <nav className="flex-1 space-y-1 px-3 py-4">
-          {items.map(({ to, label, icon: Icon }) => (
-            <NavLink
-              key={to}
-              to={to}
-              className={({ isActive }) =>
-                cn(
-                  'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition',
-                  isActive
-                    ? 'bg-indigo-500/15 text-indigo-300'
-                    : 'text-slate-400 hover:bg-slate-800 hover:text-slate-100',
-                )
-              }
-            >
-              <Icon className="h-4 w-4" />
-              {label}
-            </NavLink>
-          ))}
-        </nav>
-
-        <div className="border-t border-slate-800 p-4">
-          <div className="mb-3 rounded-lg bg-slate-800/70 px-3 py-2.5">
-            <div className="truncate text-sm font-medium text-white">{session?.username}</div>
-            <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-slate-400">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-              {session?.role}
-              {session?.organizationId != null && (
-                <span className="font-mono text-slate-500">#{session.organizationId}</span>
-              )}
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="flex w-full items-center justify-center gap-2 rounded-lg border border-slate-700 px-3 py-2 text-xs font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white"
+      <nav className="flex-1 space-y-0.5 px-2.5 py-3">
+        {items.map(({ to, label, icon: Icon }) => (
+          <NavLink
+            key={to}
+            to={to}
+            onClick={() => setMobileOpen(false)}
+            className={({ isActive }) =>
+              cn(
+                'relative flex items-center gap-2.5 rounded-md px-3 py-2 text-[13px] font-medium transition',
+                isActive
+                  ? 'bg-white text-[#151514] shadow-[0_1px_2px_rgba(0,0,0,0.04)] ring-1 ring-[#DFDFD8]'
+                  : 'text-[#595952] hover:bg-[#E7E7E0] hover:text-[#151514]',
+              )
+            }
           >
-            <LogOut className="h-3.5 w-3.5" />
-            Sign out
-          </button>
+            {({ isActive }) => (
+              <>
+                {isActive && (
+                  <span className="absolute left-0 top-1.5 bottom-1.5 w-[2.5px] rounded-r bg-[#0D9488]" />
+                )}
+                <Icon className={cn('h-4 w-4', isActive ? 'text-[#0F766E]' : 'text-[#73736B]')} />
+                {label}
+              </>
+            )}
+          </NavLink>
+        ))}
+      </nav>
+
+      <div className="border-t border-[#E0E0D9] p-3">
+        <div className="mb-2.5 px-1">
+          <div className="truncate text-[13px] font-medium text-[#151514]">
+            {session?.username}
+          </div>
+          <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-[#66665F]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#0D9488]" />
+            <span>{roleLabel}</span>
+            {session?.organizationId != null && (
+              <span className="font-mono text-[#7C7C74]">#{session.organizationId}</span>
+            )}
+          </div>
         </div>
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="flex w-full items-center justify-center gap-1.5 rounded-md border border-[#D4D4CC] bg-white px-3 py-1.5 text-xs font-medium text-[#3F3F3A] transition hover:border-[#BDBC9F] hover:text-[#151514]"
+        >
+          <LogOut className="h-3.5 w-3.5" />
+          Sign out
+        </button>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-[#F7F7F5]">
+      {/* Desktop sidebar */}
+      <aside className="fixed inset-y-0 left-0 hidden w-[232px] border-r border-[#E0E0D9] lg:block">
+        {sidebarContent}
       </aside>
 
-      <main className="ml-64 flex-1 px-8 py-7">
+      {/* Mobile header */}
+      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[#E0E0D9] bg-[#EFEFEB] px-4 lg:hidden">
+        <div className="flex items-center gap-2">
+          <SetuLogo size={24} />
+          <span className="text-[15px] font-semibold tracking-tight text-[#151514]">setu</span>
+        </div>
+        <button
+          type="button"
+          onClick={() => setMobileOpen(true)}
+          className="rounded-md border border-[#D4D4CC] bg-white p-1.5 text-[#3F3F3A]"
+          aria-label="Open navigation"
+        >
+          <Menu className="h-4 w-4" />
+        </button>
+      </header>
+
+      {/* Mobile drawer */}
+      {mobileOpen && (
+        <div className="fixed inset-0 z-40 flex lg:hidden">
+          <div className="w-[248px] border-r border-[#E0E0D9] shadow-xl">{sidebarContent}</div>
+          <button
+            type="button"
+            className="flex-1 bg-[#141413]/40"
+            onClick={() => setMobileOpen(false)}
+            aria-label="Dismiss navigation"
+          />
+        </div>
+      )}
+
+      <main className="px-5 py-6 sm:px-8 lg:ml-[232px] lg:py-8">
         <div className="mx-auto max-w-6xl">
           <Outlet />
         </div>

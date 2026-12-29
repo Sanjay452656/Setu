@@ -117,12 +117,14 @@ export const api = {
       body,
       token,
     }),
+
   changeOrganizationStatus: (token: string, id: number, status: OrganizationStatus) =>
     request<Organization>(MANAGEMENT_URL, `/api/platform/organizations/${id}/status`, {
       method: 'PATCH',
       body: { status },
       token,
     }),
+
   deleteOrganization: (token: string, id: number) =>
     request<void>(MANAGEMENT_URL, `/api/platform/organizations/${id}`, {
       method: 'DELETE',
@@ -134,6 +136,7 @@ export const api = {
     request<TenantAdmin>(MANAGEMENT_URL, `/api/platform/organizations/${orgId}/tenant-admin`, {
       token,
     }),
+
   createTenantAdmin: (
     token: string,
     orgId: number,
@@ -144,6 +147,7 @@ export const api = {
       body,
       token,
     }),
+
   updateTenantAdmin: (
     token: string,
     orgId: number,
