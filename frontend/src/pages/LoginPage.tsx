@@ -154,7 +154,7 @@ export function LoginPage() {
               <button
                 type="button"
                 onClick={() => {
-                  setUsername('demo-user');
+                  setUsername('demo-admin');
                   setPassword('DemoUser@123');
                   setError(null);
                 }}
@@ -166,7 +166,7 @@ export function LoginPage() {
             <div className="mt-2 grid grid-cols-2 gap-2 font-mono text-xs text-[#2F2F2C]">
               <div>
                 <span className="block font-sans text-[11px] text-[#707069]">Username</span>
-                demo-user
+                demo-admin
               </div>
               <div>
                 <span className="block font-sans text-[11px] text-[#707069]">Password</span>
