@@ -75,3 +75,5 @@ desktop.ini
 out/
 temp/
 tmp/
+.neon
+node_modules/
