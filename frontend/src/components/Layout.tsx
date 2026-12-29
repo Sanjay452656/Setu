@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../lib/auth';
 import { cn } from '../lib/utils';
-import { SetuLogo } from './SetuLogo';
+import { SetuLogo, SetuWordmark } from './SetuLogo';
 
 interface NavItem {
   to: string;
@@ -53,8 +53,8 @@ export function Layout() {
         <div className="flex items-center gap-2.5">
           <SetuLogo size={26} />
           <div className="leading-none">
-            <div className="text-[15px] font-semibold tracking-tight text-[#151514]">setu</div>
-            <div className="mt-0.5 text-[11px] text-[#66665F]">
+            <SetuWordmark size="sm" />
+            <div className="mt-1 text-[11px] text-[#66665F]">
               {session?.role === 'PLATFORM_ADMIN' ? 'Platform' : 'Tenant console'}
             </div>
           </div>
@@ -133,7 +133,7 @@ export function Layout() {
       <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[#E0E0D9] bg-[#EFEFEB] px-4 lg:hidden">
         <div className="flex items-center gap-2">
           <SetuLogo size={24} />
-          <span className="text-[15px] font-semibold tracking-tight text-[#151514]">setu</span>
+          <SetuWordmark size="sm" />
         </div>
         <button
           type="button"
