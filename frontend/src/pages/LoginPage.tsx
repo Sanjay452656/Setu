@@ -147,6 +147,36 @@ export function LoginPage() {
               <ArrowRight className="h-4 w-4" />
             </button>
           </form>
+
+          <div className="mt-6 rounded-md border border-[#E2E2DA] bg-[#EFEFEB]/70 p-3.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-medium text-[#3F3F3A]">Try demo tenant account</span>
+              <button
+                type="button"
+                onClick={() => {
+                  setUsername('demo-user');
+                  setPassword('DemoUser@123');
+                  setError(null);
+                }}
+                className="text-xs font-medium text-[#0F766E] hover:underline"
+              >
+                Fill credentials
+              </button>
+            </div>
+            <div className="mt-2 grid grid-cols-2 gap-2 font-mono text-xs text-[#2F2F2C]">
+              <div>
+                <span className="block font-sans text-[11px] text-[#707069]">Username</span>
+                demo-user
+              </div>
+              <div>
+                <span className="block font-sans text-[11px] text-[#707069]">Password</span>
+                DemoUser@123
+              </div>
+            </div>
+            <p className="mt-2.5 text-[11px] leading-snug text-[#6A6A62]">
+              Free-tier services sleep when idle — first request may take ~45s to wake up.
+            </p>
+          </div>
         </div>
       </section>
     </div>
